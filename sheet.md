@@ -1,668 +1,498 @@
-## 1) What is a JAVA thread?
-
-A thread is a small unit of work (execution) inside a program. Java can run multiple threads at the same time.
-
----
-
-## 2) Explain Java threads with code
+## 1) Two Threads: Fibonacci + Prime
 
 ```java
-class A extends Thread {
+class FibonacciThread extends Thread {
     public void run() {
-        System.out.println("A thread");
-    }
-}
-public class Main {
-    public static void main(String[] args) {
-        A t = new A();
-        t.start();
-        System.out.println("Main thread");
-    }
-}
-```
-
----
-
-## 3) Thread life cycle
-
-```text
-NEW -> RUNNABLE -> RUNNING -> TERMINATED
-          |            |
-          |            -> WAITING / SLEEP / BLOCKED
-          -> (back to RUNNABLE)
-```
-
----
-
-## 4) 3x3 matrix add (A+B)
-
-```java
-import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int[][] A = new int[3][3], B = new int[3][3];
-
-        for(int i=0;i<3;i++) for(int j=0;j<3;j++) A[i][j]=sc.nextInt();
-        for(int i=0;i<3;i++) for(int j=0;j<3;j++) B[i][j]=sc.nextInt();
-
-        for(int i=0;i<3;i++){
-            for(int j=0;j<3;j++){
-                System.out.print((A[i][j]+B[i][j])+" ");
-            }
-            System.out.println();
-        }
-        sc.close();
-    }
-}
-```
-
----
-
-## 5) 3x3 matrix multiply (A*B)
-
-```java
-import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int[][] A = new int[3][3], B = new int[3][3], C = new int[3][3];
-
-        for(int i=0;i<3;i++) for(int j=0;j<3;j++) A[i][j]=sc.nextInt();
-        for(int i=0;i<3;i++) for(int j=0;j<3;j++) B[i][j]=sc.nextInt();
-
-        for(int i=0;i<3;i++){
-            for(int j=0;j<3;j++){
-                int sum=0;
-                for(int k=0;k<3;k++) sum += A[i][k]*B[k][j];
-                C[i][j]=sum;
-            }
-        }
-
-        for(int i=0;i<3;i++){
-            for(int j=0;j<3;j++) System.out.print(C[i][j]+" ");
-            System.out.println();
-        }
-        sc.close();
-    }
-}
-```
-
----
-
-## 6) 3x3 matrix subtract (A-B)
-
-```java
-import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int[][] A = new int[3][3], B = new int[3][3];
-
-        for(int i=0;i<3;i++) for(int j=0;j<3;j++) A[i][j]=sc.nextInt();
-        for(int i=0;i<3;i++) for(int j=0;j<3;j++) B[i][j]=sc.nextInt();
-
-        for(int i=0;i<3;i++){
-            for(int j=0;j<3;j++){
-                System.out.print((A[i][j]-B[i][j])+" ");
-            }
-            System.out.println();
-        }
-        sc.close();
-    }
-}
-```
-
----
-
-## 7) Add exception handling
-
-```java
-import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        try {
-            Scanner sc = new Scanner(System.in);
-            int a = sc.nextInt();
-            int b = sc.nextInt();
-            System.out.println(a / b);
-            sc.close();
-        } catch (ArithmeticException e) {
-            System.out.println("Cannot divide by zero");
-        } catch (Exception e) {
-            System.out.println("Invalid input");
-        }
-    }
-}
-```
-
----
-
-## 8) 7 strings, 2 threads, 200ms delay, separate task
-
-```java
-import java.util.*;
-
-class PrintStrings implements Runnable {
-    ArrayList<String> a;
-    int start;
-    PrintStrings(ArrayList<String> a, int start){ this.a=a; this.start=start; }
-
-    public void run() {
-        for(int i=start;i<a.size();i+=2){
-            System.out.println(a.get(i));
-            try { Thread.sleep(200); } catch(Exception e) {}
+        int a = 0, b = 1;
+        for (int i = 1; i <= 10; i++) {
+            System.out.println("Fibonacci: " + a);
+            int c = a + b;
+            a = b;
+            b = c;
         }
     }
 }
 
-public class Main {
-    public static void main(String[] args) {
-        ArrayList<String> a = new ArrayList<>();
-        a.add("A"); a.add("B"); a.add("C"); a.add("D"); a.add("E"); a.add("F"); a.add("G");
-
-        new Thread(new PrintStrings(a,0)).start();
-        new Thread(new PrintStrings(a,1)).start();
-    }
-}
-```
-
----
-
-## 9) 12 chars: one thread vowels, one consonants
-
-```java
-import java.util.*;
-
-class PrintVowels implements Runnable {
-    ArrayList<Character> a;
-    PrintVowels(ArrayList<Character> a){ this.a=a; }
-    public void run() {
-        for(char c: a){
-            char x = Character.toLowerCase(c);
-            if(x=='a'||x=='e'||x=='i'||x=='o'||x=='u') System.out.println(c);
+class PrimeThread extends Thread {
+    private boolean isPrime(int x) {
+        if (x < 2) return false;
+        for (int i = 2; i * i <= x; i++) {
+            if (x % i == 0) return false;
         }
-    }
-}
-
-class PrintConsonants implements Runnable {
-    ArrayList<Character> a;
-    PrintConsonants(ArrayList<Character> a){ this.a=a; }
-    public void run() {
-        for(char c: a){
-            char x = Character.toLowerCase(c);
-            if(Character.isLetter(x) && !(x=='a'||x=='e'||x=='i'||x=='o'||x=='u')) System.out.println(c);
-        }
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        ArrayList<Character> a = new ArrayList<>();
-        a.add('A'); a.add('b'); a.add('c'); a.add('E'); a.add('x'); a.add('i');
-        a.add('O'); a.add('t'); a.add('u'); a.add('Z'); a.add('#'); a.add('m');
-
-        new Thread(new PrintVowels(a)).start();
-        new Thread(new PrintConsonants(a)).start();
-    }
-}
-```
-
----
-
-## 10) 10 integers using foreach loop + 2 threads
-
-```java
-import java.util.*;
-
-class PrintAll implements Runnable {
-    ArrayList<Integer> a;
-    PrintAll(ArrayList<Integer> a){ this.a=a; }
-    public void run() {
-        for(int x: a) System.out.println(x);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        ArrayList<Integer> a = new ArrayList<>();
-        for(int i=1;i<=10;i++) a.add(i);
-
-        new Thread(new PrintAll(a)).start();
-        new Thread(new PrintAll(a)).start();
-    }
-}
-```
-
----
-
-## 11) Exam table SQL + JSP insert + 3 threads (2/3/5)
-
-**SQL**
-
-```sql
-CREATE TABLE Exam (
-  ExamID NUMBER PRIMARY KEY,
-  CourseCode VARCHAR2(20),
-  ExamDate DATE,
-  DurationMinutes NUMBER CHECK (DurationMinutes > 0),
-  Venue VARCHAR2(50)
-);
-```
-
-**JSP insert (only execution code)**
-
-```jsp
-<%@ page import="java.sql.*" %>
-<%
-try{
-    Class.forName("oracle.jdbc.driver.OracleDriver");
-    Connection con = DriverManager.getConnection(
-        "jdbc:oracle:thin:@localhost:1521:XE","USERNAME","PASSWORD");
-
-    PreparedStatement ps = con.prepareStatement(
-        "INSERT INTO Exam VALUES(?,?,?,?,?)");
-
-    ps.setInt(1, Integer.parseInt(request.getParameter("ExamID")));
-    ps.setString(2, request.getParameter("CourseCode"));
-    ps.setDate(3, java.sql.Date.valueOf(request.getParameter("ExamDate")));
-    ps.setInt(4, Integer.parseInt(request.getParameter("DurationMinutes")));
-    ps.setString(5, request.getParameter("Venue"));
-
-    ps.executeUpdate();
-    out.println("Inserted");
-    ps.close();
-    con.close();
-}catch(SQLException e){
-    out.println("SQL Error");
-}
-%>
-```
-
-**3 threads (multiples of 2/3/5)**
-
-```java
-class M implements Runnable{
-    int X, m;
-    M(int X,int m){this.X=X; this.m=m;}
-    public void run(){
-        for(int i=1;i<=X;i++) if(i%m==0) System.out.println(i);
-    }
-}
-public class Main{
-    public static void main(String[] args){
-        int X = 123;
-        new Thread(new M(X,2)).start();
-        new Thread(new M(X,3)).start();
-        new Thread(new M(X,5)).start();
-    }
-}
-```
-
----
-
-## 12) Teacher table SQL + JSP select by department + 3 threads odd numbers
-
-**SQL**
-
-```sql
-CREATE TABLE Teacher (
-  TeacherID NUMBER PRIMARY KEY,
-  Name VARCHAR2(50),
-  Email VARCHAR2(100) UNIQUE,
-  Department VARCHAR2(50),
-  Contact VARCHAR2(30)
-);
-```
-
-**JSP select**
-
-```jsp
-<%@ page import="java.sql.*" %>
-<%
-try{
-    Class.forName("oracle.jdbc.driver.OracleDriver");
-    Connection con = DriverManager.getConnection(
-        "jdbc:oracle:thin:@localhost:1521:XE","USERNAME","PASSWORD");
-
-    PreparedStatement ps = con.prepareStatement(
-        "SELECT * FROM Teacher WHERE Department=?");
-    ps.setString(1, request.getParameter("Department"));
-
-    ResultSet rs = ps.executeQuery();
-    while(rs.next()){
-        out.println(rs.getInt("TeacherID")+" "+rs.getString("Name")+"<br>");
-    }
-    rs.close(); ps.close(); con.close();
-}catch(Exception e){
-    out.println("Error");
-}
-%>
-```
-
-**3 threads odd numbers**
-
-```java
-class Odd implements Runnable{
-    int X;
-    Odd(int X){this.X=X;}
-    public void run(){
-        for(int i=1;i<=X;i+=2) System.out.println(i);
-    }
-}
-public class Main{
-    public static void main(String[] args){
-        int X = 123;
-        new Thread(new Odd(X)).start();
-        new Thread(new Odd(X)).start();
-        new Thread(new Odd(X)).start();
-    }
-}
-```
-
----
-
-## 13) Employee table SQL + JSP update salary + 3 threads prime numbers
-
-**SQL**
-
-```sql
-CREATE TABLE Employee (
-  EmpID NUMBER PRIMARY KEY,
-  EmpName VARCHAR2(50),
-  Salary NUMBER NOT NULL,
-  Designation VARCHAR2(50),
-  Phone VARCHAR2(30)
-);
-```
-
-**JSP update**
-
-```jsp
-<%@ page import="java.sql.*" %>
-<%
-try{
-    Class.forName("oracle.jdbc.driver.OracleDriver");
-    Connection con = DriverManager.getConnection(
-        "jdbc:oracle:thin:@localhost:1521:XE","USERNAME","PASSWORD");
-
-    PreparedStatement ps = con.prepareStatement(
-        "UPDATE Employee SET Salary=? WHERE EmpID=?");
-    ps.setDouble(1, Double.parseDouble(request.getParameter("Salary")));
-    ps.setInt(2, Integer.parseInt(request.getParameter("EmpID")));
-
-    ps.executeUpdate();
-    out.println("Updated");
-    ps.close(); con.close();
-}catch(Exception e){
-    out.println("Error");
-}
-%>
-```
-
-**3 threads prime numbers**
-
-```java
-class Prime implements Runnable{
-    int X;
-    Prime(int X){this.X=X;}
-    boolean isPrime(int n){
-        if(n<2) return false;
-        for(int i=2;i*i<=n;i++) if(n%i==0) return false;
         return true;
     }
-    public void run(){
-        for(int i=1;i<=X;i++) if(isPrime(i)) System.out.println(i);
+
+    public void run() {
+        int count = 0, num = 2;
+        while (count < 10) {
+            if (isPrime(num)) {
+                System.out.println("Prime: " + num);
+                count++;
+            }
+            num++;
+        }
     }
 }
-public class Main{
-    public static void main(String[] args){
-        int X = 123;
-        new Thread(new Prime(X)).start();
-        new Thread(new Prime(X)).start();
-        new Thread(new Prime(X)).start();
+
+public class Main {
+    public static void main(String[] args) {
+        Thread t1 = new FibonacciThread();
+        Thread t2 = new PrimeThread();
+        t1.start();
+        t2.start();
     }
 }
 ```
 
 ---
 
-## 14) Course + VideoCourse + TextCourse + interface
+## 2) Two Threads: Even 2–20 + Odd 1–19 
 
 ```java
-interface AssessmentPolicy{
-    double calculateScore(int total, int obtained);
+class EvenTask implements Runnable {
+    public void run() {
+        for (int i = 2; i <= 20; i += 2) {
+            System.out.println("Even: " + i);
+        }
+    }
 }
 
-class Course{
-    private String courseId, courseName, instructor;
+class OddTask implements Runnable {
+    public void run() {
+        for (int i = 1; i <= 19; i += 2) {
+            System.out.println("Odd: " + i);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Thread t1 = new Thread(new EvenTask());
+        Thread t2 = new Thread(new OddTask());
+        t1.start();
+        t2.start();
+    }
+}
+```
+
+---
+
+## 3) Two Threads: Numbers 1–5 + Letters A–E 
+
+```java
+class NumberThread extends Thread {
+    public void run() {
+        for (int i = 1; i <= 5; i++) System.out.println("Number: " + i);
+    }
+}
+
+class LetterThread extends Thread {
+    public void run() {
+        for (char c = 'A'; c <= 'E'; c++) System.out.println("Letter: " + c);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new NumberThread().start();
+        new LetterThread().start();
+    }
+}
+```
+
+---
+
+## 4) Employee → Manager/Developer + Interface WorkPolicy 
+
+```java
+interface WorkPolicy {
+    int workHours();
+}
+
+class Employee {
+    private int id;
+    private String name;
+    private double salary;
+
+    public Employee(int id, String name, double salary) {
+        this.id = id; this.name = name; this.salary = salary;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getSalary() { return salary; }
+
+    public void setName(String name) { this.name = name; }
+    public void setSalary(double salary) { this.salary = salary; }
+
+    public double calculateBonus() { return 0; } // overridden
+}
+
+class Manager extends Employee implements WorkPolicy {
+    public Manager(int id, String name, double salary) { super(id, name, salary); }
+    @Override public double calculateBonus() { return getSalary() * 0.20; }
+    @Override public int workHours() { return 9; }
+}
+
+class Developer extends Employee implements WorkPolicy {
+    public Developer(int id, String name, double salary) { super(id, name, salary); }
+    @Override public double calculateBonus() { return getSalary() * 0.10; }
+    @Override public int workHours() { return 8; }
+}
+
+public class CompanySystem {
+    public static void main(String[] args) {
+        Manager m = new Manager(1, "Alex", 50000);
+        Developer d = new Developer(2, "Kiron", 40000);
+
+        System.out.println("Manager Bonus: " + m.calculateBonus());
+        System.out.println("Manager Work Hours: " + m.workHours());
+
+        System.out.println("Developer Bonus: " + d.calculateBonus());
+        System.out.println("Developer Work Hours: " + d.workHours());
+    }
+}
+```
+
+---
+
+## 5) Vehicle Rental: Vehicle → Car/Bike + RentalPolicy 
+
+```java
+interface RentalPolicy {
+    int calculateRentalFee(int days);
+}
+
+class Vehicle {
+    private int id;
+    private String model;
+    private String type;
     private boolean isAvailable;
 
-    Course(String id,String name,String ins,boolean av){
-        courseId=id; courseName=name; instructor=ins; isAvailable=av;
+    public Vehicle(int id, String model, String type) {
+        this.id = id; this.model = model; this.type = type;
+        this.isAvailable = true;
     }
-    public void enrollStudent(){ isAvailable=false; }
+
+    public int getId() { return id; }
+    public String getModel() { return model; }
+    public String getType() { return type; }
+    public boolean isAvailable() { return isAvailable; }
+
+    public void rentVehicle() { isAvailable = false; }
 }
 
-class VideoCourse extends Course implements AssessmentPolicy{
-    VideoCourse(String id,String name,String ins,boolean av){ super(id,name,ins,av); }
-    public double calculateScore(int total,int obtained){
-        return obtained*100.0/total;
+class Car extends Vehicle implements RentalPolicy {
+    public Car(int id, String model) { super(id, model, "Car"); }
+    public int calculateRentalFee(int days) { return days * 1000; }
+}
+
+class Bike extends Vehicle implements RentalPolicy {
+    public Bike(int id, String model) { super(id, model, "Bike"); }
+    public int calculateRentalFee(int days) { return days * 500; }
+}
+
+public class RentalSystem {
+    public static void main(String[] args) {
+        Car car = new Car(101, "Toyota Axio");
+        Bike bike = new Bike(201, "Yamaha");
+
+        car.rentVehicle();
+        System.out.println("Car available? " + car.isAvailable());
+        System.out.println("Car fee (3 days): " + car.calculateRentalFee(3));
+
+        bike.rentVehicle();
+        System.out.println("Bike available? " + bike.isAvailable());
+        System.out.println("Bike fee (4 days): " + bike.calculateRentalFee(4));
+    }
+}
+```
+
+---
+
+## 6) Online Learning: Course → VideoCourse/TextCourse + AssessmentPolicy 
+
+```java
+interface AssessmentPolicy {
+    double calculateScore(int totalMarks, int obtainedMarks);
+}
+
+class Course {
+    private String courseId;
+    private String courseName;
+    private String instructor;
+    private boolean isAvailable;
+
+    public Course(String courseId, String courseName, String instructor) {
+        this.courseId = courseId;
+        this.courseName = courseName;
+        this.instructor = instructor;
+        this.isAvailable = true;
+    }
+
+    public String getCourseId() { return courseId; }
+    public String getCourseName() { return courseName; }
+    public String getInstructor() { return instructor; }
+    public boolean isAvailable() { return isAvailable; }
+
+    public void enrollStudent() { isAvailable = false; } // as given
+}
+
+class VideoCourse extends Course implements AssessmentPolicy {
+    public VideoCourse(String id, String name, String ins) { super(id, name, ins); }
+    public double calculateScore(int total, int obtained) {
+        return (obtained * 100.0) / total;
     }
 }
 
-class TextCourse extends Course implements AssessmentPolicy{
-    TextCourse(String id,String name,String ins,boolean av){ super(id,name,ins,av); }
-    public double calculateScore(int total,int obtained){
-        double s = obtained*100.0/total;
-        return s + s*0.05;
+class TextCourse extends Course implements AssessmentPolicy {
+    public TextCourse(String id, String name, String ins) { super(id, name, ins); }
+    public double calculateScore(int total, int obtained) {
+        double base = (obtained * 100.0) / total;
+        return base + (base * 0.05);
     }
 }
 
-public class CourseSystem{
-    public static void main(String[] args){
-        VideoCourse v = new VideoCourse("1","Java","Sir",true);
-        TextCourse t = new TextCourse("2","OOP","Maam",true);
+public class CourseSystem {
+    public static void main(String[] args) {
+        VideoCourse v = new VideoCourse("C101", "DSA Video", "Mr. A");
+        TextCourse t = new TextCourse("C102", "OOP Text", "Mr. B");
 
         v.enrollStudent();
         t.enrollStudent();
 
-        System.out.println(v.calculateScore(100,80));
-        System.out.println(t.calculateScore(100,80));
+        System.out.println("Video score: " + v.calculateScore(100, 80));
+        System.out.println("Text score (+5%): " + t.calculateScore(100, 80));
     }
 }
 ```
 
 ---
 
-## 15) Bank system
+## 7) Bank System: Account + Savings/Checking + Transaction + Exception Handling 
 
 ```java
-class InsufficientFundsException extends Exception{
-    InsufficientFundsException(){ super("Insufficient funds"); }
+class InsufficientFundsException extends Exception {
+    public InsufficientFundsException(String msg) { super(msg); }
 }
 
-interface Transaction{
+interface Transaction {
     void performTransaction(double amount);
 }
 
-class Account{
-    private String accountNo, accountHolder;
+class Account {
+    private String accountNo;
+    private String accountHolder;
     private double balance;
 
-    Account(String no,String holder,double bal){
-        accountNo=no; accountHolder=holder; balance=bal;
+    public Account(String accountNo, String accountHolder, double balance) {
+        this.accountNo = accountNo;
+        this.accountHolder = accountHolder;
+        this.balance = balance;
     }
-    public String getAccountNo(){ return accountNo; }
-    public String getAccountHolder(){ return accountHolder; }
-    public double getBalance(){ return balance; }
 
-    public void deposit(double amount){ balance += amount; }
+    public String getAccountNo() { return accountNo; }
+    public String getAccountHolder() { return accountHolder; }
+    public double getBalance() { return balance; }
 
-    protected void withdraw(double amount) throws InsufficientFundsException{
-        if(amount>balance) throw new InsufficientFundsException();
+    public void deposit(double amount) {
+        if (amount > 0) balance += amount;
+    }
+
+    protected void withdraw(double amount) throws InsufficientFundsException {
+        if (amount <= 0) throw new ArithmeticException("Withdraw amount must be positive.");
+        if (amount > balance) throw new InsufficientFundsException("Not enough balance!");
         balance -= amount;
     }
 
-    public void displayInfo(){ System.out.println(accountNo+" "+accountHolder); }
-}
-
-class SavingsAccount extends Account implements Transaction{
-    SavingsAccount(String no,String h,double b){ super(no,h,b); }
-    public void displayInfo(){ System.out.println("Savings "+getAccountNo()+" "+getAccountHolder()); }
-    public void performTransaction(double amount){
-        try{ withdraw(amount); System.out.println("Withdrawn"); }
-        catch(Exception e){ System.out.println("Error"); }
+    public void displayInfo() {
+        System.out.println("Account No: " + accountNo + ", Holder: " + accountHolder);
     }
 }
 
-class CheckingAccount extends Account implements Transaction{
-    CheckingAccount(String no,String h,double b){ super(no,h,b); }
-    public void displayInfo(){ System.out.println("Checking "+getAccountNo()+" "+getAccountHolder()); }
-    public void performTransaction(double amount){
-        try{ withdraw(amount); System.out.println("Withdrawn"); }
-        catch(Exception e){ System.out.println("Error"); }
+class SavingsAccount extends Account implements Transaction {
+    public SavingsAccount(String no, String holder, double bal) { super(no, holder, bal); }
+
+    @Override
+    public void performTransaction(double amount) {
+        try {
+            withdraw(amount);
+            System.out.println("Savings Withdraw Success. New balance: " + getBalance());
+        } catch (InsufficientFundsException e) {
+            System.out.println("Savings Error: " + e.getMessage());
+        } catch (ArithmeticException e) {
+            System.out.println("Savings Error: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Savings Error: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void displayInfo() {
+        System.out.println("[Savings Account]");
+        super.displayInfo();
     }
 }
 
-public class BankSystem{
-    public static void main(String[] args){
-        SavingsAccount s = new SavingsAccount("S1","A",200);
-        CheckingAccount c = new CheckingAccount("C1","B",100);
-        s.displayInfo(); s.performTransaction(300);
-        c.displayInfo(); c.performTransaction(50);
+class CheckingAccount extends Account implements Transaction {
+    public CheckingAccount(String no, String holder, double bal) { super(no, holder, bal); }
+
+    @Override
+    public void performTransaction(double amount) {
+        try {
+            withdraw(amount);
+            System.out.println("Checking Withdraw Success. New balance: " + getBalance());
+        } catch (InsufficientFundsException e) {
+            System.out.println("Checking Error: " + e.getMessage());
+        } catch (ArithmeticException e) {
+            System.out.println("Checking Error: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Checking Error: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void displayInfo() {
+        System.out.println("[Checking Account]");
+        super.displayInfo();
+    }
+}
+
+public class BankSystem {
+    public static void main(String[] args) {
+        SavingsAccount sa = new SavingsAccount("SA-001", "Kiron", 1000);
+        CheckingAccount ca = new CheckingAccount("CA-001", "Alex", 500);
+
+        sa.displayInfo();
+        sa.performTransaction(1200);
+
+        ca.displayInfo();
+        ca.performTransaction(200);
     }
 }
 ```
 
 ---
 
-## 16) Course enrollment system
+## 8) Course Enrollment: Course + Online/Offline + register() with Exceptions 
 
 ```java
-interface EnrollmentPolicy{
+interface EnrollmentPolicy {
     void register();
 }
 
-class Course{
-    private String courseId, courseName;
-    private int maxSeats, enrolledStudents;
+class Course {
+    private String courseId;
+    private String courseName;
+    private int maxSeats;
+    private int enrolledStudents;
 
-    Course(String id,String name,int max,int en){
-        courseId=id; courseName=name; maxSeats=max; enrolledStudents=en;
+    public Course(String courseId, String courseName, int maxSeats) {
+        this.courseId = courseId;
+        this.courseName = courseName;
+        this.maxSeats = maxSeats;
+        this.enrolledStudents = 0;
     }
-    public String getCourseId(){ return courseId; }
-    public String getCourseName(){ return courseName; }
 
-    protected void enrollStudent(){
-        if(enrolledStudents>=maxSeats) throw new IllegalStateException();
+    public String getCourseId() { return courseId; }
+    public String getCourseName() { return courseName; }
+    public int getMaxSeats() { return maxSeats; }
+    public int getEnrolledStudents() { return enrolledStudents; }
+
+    protected void enrollStudent() {
         enrolledStudents++;
     }
-    public void displayInfo(){ System.out.println(courseId+" "+courseName); }
-}
 
-class OnlineCourse extends Course implements EnrollmentPolicy{
-    OnlineCourse(String id,String name,int max,int en){ super(id,name,max,en); }
-    public void displayInfo(){ System.out.println("Online "+getCourseId()+" "+getCourseName()); }
-    public void register(){
-        try{ enrollStudent(); System.out.println("Registered"); }
-        catch(Exception e){ System.out.println("Error"); }
+    public void displayInfo() {
+        System.out.println("Course ID: " + courseId + ", Name: " + courseName);
+    }
+
+    protected void validateSeat() {
+        if (maxSeats <= 0) throw new ArithmeticException("Invalid maxSeats.");
+        if (enrolledStudents >= maxSeats) throw new IllegalStateException("Course is full!");
     }
 }
 
-class OfflineCourse extends Course implements EnrollmentPolicy{
-    OfflineCourse(String id,String name,int max,int en){ super(id,name,max,en); }
-    public void displayInfo(){ System.out.println("Offline "+getCourseId()+" "+getCourseName()); }
-    public void register(){
-        try{ enrollStudent(); System.out.println("Registered"); }
-        catch(Exception e){ System.out.println("Error"); }
-    }
-}
+class OnlineCourse extends Course implements EnrollmentPolicy {
+    public OnlineCourse(String id, String name, int seats) { super(id, name, seats); }
 
-public class CourseSystem{
-    public static void main(String[] args){
-        OnlineCourse o = new OnlineCourse("1","Web",1,1);
-        OfflineCourse f = new OfflineCourse("2","Lab",2,0);
-        o.displayInfo(); o.register();
-        f.displayInfo(); f.register();
-    }
-}
-```
-
----
-
-## 17) Two threads (Thread): Fibonacci 10 + prime 10
-
-```java
-class Fib extends Thread{
-    public void run(){
-        int a=0,b=1;
-        for(int i=1;i<=10;i++){
-            System.out.println(a);
-            int c=a+b; a=b; b=c;
+    @Override
+    public void register() {
+        try {
+            validateSeat();
+            enrollStudent();
+            System.out.println("Online registered. Total: " + getEnrolledStudents());
+        } catch (ArithmeticException e) {
+            System.out.println("Online Error: " + e.getMessage());
+        } catch (IllegalStateException e) {
+            System.out.println("Online Error: " + e.getMessage());
         }
     }
-}
-class Prime extends Thread{
-    boolean isPrime(int n){
-        if(n<2) return false;
-        for(int i=2;i*i<=n;i++) if(n%i==0) return false;
-        return true;
+
+    @Override
+    public void displayInfo() {
+        System.out.println("[Online Course]");
+        super.displayInfo();
     }
-    public void run(){
-        int cnt=0,n=2;
-        while(cnt<10){
-            if(isPrime(n)){ System.out.println(n); cnt++; }
-            n++;
+}
+
+class OfflineCourse extends Course implements EnrollmentPolicy {
+    public OfflineCourse(String id, String name, int seats) { super(id, name, seats); }
+
+    @Override
+    public void register() {
+        try {
+            validateSeat();
+            enrollStudent();
+            System.out.println("Offline registered. Total: " + getEnrolledStudents());
+        } catch (ArithmeticException e) {
+            System.out.println("Offline Error: " + e.getMessage());
+        } catch (IllegalStateException e) {
+            System.out.println("Offline Error: " + e.getMessage());
         }
     }
+
+    @Override
+    public void displayInfo() {
+        System.out.println("[Offline Course]");
+        super.displayInfo();
+    }
 }
-public class Main{
-    public static void main(String[] args){
-        new Fib().start();
-        new Prime().start();
+
+public class CourseSystem {
+    public static void main(String[] args) {
+        OnlineCourse oc = new OnlineCourse("ON-1", "OOP Online", 1);
+        OfflineCourse ofc = new OfflineCourse("OFF-1", "DB Offline", 2);
+
+        oc.displayInfo();
+        oc.register();
+        oc.register();
+
+        ofc.displayInfo();
+        ofc.register();
     }
 }
 ```
 
 ---
 
-## 18) Two threads (Runnable): even 2–20 & odd 1–19
+## 9) Convert Normal Code to Exception Handling 
+
+**Given:** `A = b / c;`
+**Handled version:**
 
 ```java
-class Even implements Runnable{
-    public void run(){ for(int i=2;i<=20;i+=2) System.out.println(i); }
-}
-class Odd implements Runnable{
-    public void run(){ for(int i=1;i<=19;i+=2) System.out.println(i); }
-}
-public class Main{
-    public static void main(String[] args){
-        new Thread(new Even()).start();
-        new Thread(new Odd()).start();
-    }
-}
-```
+public class Main {
+    public static void main(String[] args) {
+        int b = 10;
+        int c = 0;
 
----
-
-## 19) Two threads: numbers 1–5 and letters A–E
-
-```java
-class Num implements Runnable{
-    public void run(){ for(int i=1;i<=5;i++) System.out.println(i); }
-}
-class Let implements Runnable{
-    public void run(){ for(char c='A';c<='E';c++) System.out.println(c); }
-}
-public class Main{
-    public static void main(String[] args){
-        new Thread(new Num()).start();
-        new Thread(new Let()).start();
+        try {
+            int A = b / c;
+            System.out.println("A = " + A);
+        } catch (ArithmeticException e) {
+            System.out.println("Error: Division by zero is not allowed.");
+        }
     }
 }
 ```
